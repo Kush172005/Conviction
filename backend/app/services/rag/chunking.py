@@ -11,6 +11,9 @@ def chunk_text(text: str, chunk_size: int = 1500, overlap: int = 200) -> List[st
     paragraph boundaries where possible. Text shorter than chunk_size comes
     back as a single chunk.
     """
+    if chunk_size <= 0 or overlap < 0 or overlap >= chunk_size:
+        raise ValueError("chunk_size must be positive and overlap smaller than chunk_size")
+
     text = (text or "").strip()
     if not text:
         return []
@@ -34,12 +37,12 @@ def chunk_text(text: str, chunk_size: int = 1500, overlap: int = 200) -> List[st
         if len(para) <= chunk_size:
             current = para
         else:
-            # A single paragraph longer than chunk_size — hard-split with overlap.
+            # Split long paragraphs first; overlap is added once below.
             start = 0
             while start < len(para):
                 end = start + chunk_size
                 chunks.append(para[start:end])
-                start = end - overlap
+                start = end
             current = ""
 
     if current:
@@ -52,6 +55,6 @@ def chunk_text(text: str, chunk_size: int = 1500, overlap: int = 200) -> List[st
             overlapped.append(chunk)
             continue
         prefix = chunks[i - 1][-overlap:]
-        overlapped.append(f"{prefix}{chunk}")
+        overlapped.append(f"{prefix}\n\n{chunk}")
 
     return overlapped
