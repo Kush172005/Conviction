@@ -10,8 +10,14 @@ class RagChunkRepository(BaseRepository):
     def __init__(self, db):
         super().__init__(db, "rag_chunks")
 
-    async def delete_by_source(self, source_type: str, source_id: str) -> None:
-        await self.collection.delete_many({"source_type": source_type, "source_id": source_id})
+    async def delete_by_source(self, *, user_id: str, company_id: str, source_type: str, source_id: str, except_batch: Optional[str] = None) -> None:
+        query = {"user_id": user_id, "company_id": company_id, "source_type": source_type, "source_id": source_id}
+        if except_batch is not None:
+            query["index_batch"] = {"$ne": except_batch}
+        await self.collection.delete_many(query)
+
+    async def delete_batch(self, batch: str) -> None:
+        await self.collection.delete_many({"index_batch": batch})
 
     async def insert_chunks(self, chunks: List[dict]) -> None:
         if not chunks:
