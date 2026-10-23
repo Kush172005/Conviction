@@ -59,7 +59,6 @@ async def answer_question(
     db, *, user_id: str, company_id: str, company_name: str, question: str
 ) -> Dict[str, Any]:
     chunks = await retrieve_chunks(db, user_id=user_id, company_id=company_id, query=question)
-    print(chunks);
     prompt = _build_prompt(company_name, question, chunks)
 
     result = None
