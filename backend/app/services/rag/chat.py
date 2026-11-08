@@ -9,7 +9,7 @@ from typing import Any, Dict, List
 from app.config import settings
 from app.services.llm.gemini_client import call_gemini_json
 from app.services.llm.provider import get_llm
-from app.services.rag.retrieval import retrieve_chunks
+from app.services.rag.retrieval import RetrievalUnavailable, retrieve_chunks
 
 logger = logging.getLogger("rag.chat")
 
@@ -58,7 +58,12 @@ def _heuristic_answer(chunks: List[dict], question: str) -> str:
 async def answer_question(
     db, *, user_id: str, company_id: str, company_name: str, question: str
 ) -> Dict[str, Any]:
-    chunks = await retrieve_chunks(db, user_id=user_id, company_id=company_id, query=question)
+    try:
+        chunks = await retrieve_chunks(db, user_id=user_id, company_id=company_id, query=question)
+    except RetrievalUnavailable:
+        return {"answer": "Search is temporarily unavailable. Please try again later.", "citations": []}
+    if not chunks:
+        return {"answer": _heuristic_answer([], question), "citations": []}
     prompt = _build_prompt(company_name, question, chunks)
 
     result = None

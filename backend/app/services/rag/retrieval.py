@@ -8,17 +8,20 @@ from app.services.rag.embeddings import embed_query
 logger = logging.getLogger("rag.retrieval")
 
 
+class RetrievalUnavailable(Exception):
+    """The search service could not retrieve evidence."""
+
+
 async def retrieve_chunks(
     db, *, user_id: str, company_id: str, query: str, k: int = 8
 ) -> List[dict]:
     """
     Embed the question and run a $vectorSearch pre-filtered by user_id+company_id.
-    Returns [] if embeddings are unavailable or nothing is indexed yet — callers
-    must handle an empty result gracefully, never raise.
+    Returns an empty list when no matches are indexed; raises on search failure.
     """
     vector = await embed_query(query, api_key=settings.gemini_api_key)
     if not vector:
-        return []
+        raise RetrievalUnavailable("Question embedding unavailable")
 
     try:
         repo = RagChunkRepository(db)
@@ -27,4 +30,4 @@ async def retrieve_chunks(
         )
     except Exception:
         logger.exception("Vector search failed for company_id=%s", company_id)
-        return []
+        raise RetrievalUnavailable("Vector search unavailable")
