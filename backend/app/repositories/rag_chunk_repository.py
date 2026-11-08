@@ -52,6 +52,7 @@ class RagChunkRepository(BaseRepository):
                     "_id": 0,
                     "source_type": 1,
                     "source_id": 1,
+                    "title": 1,
                     "chunk_index": 1,
                     "text": 1,
                     "occurred_at": 1,
