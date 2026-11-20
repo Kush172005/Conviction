@@ -35,3 +35,13 @@ async def test_answer_includes_source_metadata(monkeypatch):
     result = await chat.answer_question(None, user_id='u', company_id='c', company_name='Acme', question='Revenue?')
     assert result['citations'][0]['title'] == 'Founder call'
     assert result['citations'][0]['occurred_at'] == datetime(2026, 1, 1)
+
+
+@pytest.mark.asyncio
+async def test_invalid_citation_indices_do_not_break_the_answer(monkeypatch):
+    chunk = {'source_type': 'call_transcript', 'source_id': 'call-1', 'text': 'A note.'}
+    monkeypatch.setattr(chat, 'retrieve_chunks', AsyncMock(return_value=[chunk]))
+    monkeypatch.setattr(chat.settings, 'gemini_api_key', 'test')
+    monkeypatch.setattr(chat, 'call_gemini_json', AsyncMock(return_value={'answer': 'A note.', 'used_chunk_indices': None}))
+    result = await chat.answer_question(None, user_id='u', company_id='c', company_name='Acme', question='What happened?')
+    assert result == {'answer': 'A note.', 'citations': []}

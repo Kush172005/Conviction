@@ -31,3 +31,14 @@ async def test_new_batch_is_inserted_before_old_chunks_are_removed(monkeypatch):
     monkeypatch.setattr(indexer, 'embed_texts', AsyncMock(return_value=[[0.1] * 768]))
     await indexer.index_source(None, user_id='u', company_id='c', source_type='call_transcript', source_id='s', text='A call', occurred_at=None)
     assert events == ['insert', 'remove']
+
+
+@pytest.mark.asyncio
+async def test_failed_insert_does_not_remove_old_chunks(monkeypatch):
+    repo = AsyncMock()
+    repo.insert_chunks.side_effect = RuntimeError('database unavailable')
+    monkeypatch.setattr(indexer, 'RagChunkRepository', lambda db: repo)
+    monkeypatch.setattr(indexer, 'embed_texts', AsyncMock(return_value=[[0.1] * 768]))
+    await indexer.index_source(None, user_id='u', company_id='c', source_type='call_transcript', source_id='s', text='A call', occurred_at=None)
+    repo.delete_batch.assert_awaited_once()
+    repo.delete_by_source.assert_not_awaited()
