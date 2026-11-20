@@ -4,6 +4,8 @@ export interface ChatCitation {
   sourceType: string
   sourceId: string
   snippet: string
+  title?: string | null
+  occurredAt?: string | null
 }
 
 export interface ChatAnswer {
@@ -20,6 +22,8 @@ function mapChatResponse(raw: Record<string, unknown>): ChatAnswer {
         sourceType: cc.source_type as string,
         sourceId: cc.source_id as string,
         snippet: cc.snippet as string,
+        title: cc.title as string | null,
+        occurredAt: cc.occurred_at as string | null,
       }
     }),
   }

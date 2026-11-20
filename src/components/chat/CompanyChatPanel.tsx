@@ -2,7 +2,6 @@ import { useState, useRef, useEffect } from 'react'
 import { Send, Loader2, Sparkles } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
-import { Badge } from '@/components/ui/badge'
 import { chatApi } from '@/services/api/chat'
 import type { ChatCitation } from '@/services/api/chat'
 import { getFriendlyApiError } from '@/lib/apiErrors'
@@ -91,11 +90,17 @@ export default function CompanyChatPanel({ companyId, isDemo }: CompanyChatPanel
             >
               <p className="whitespace-pre-wrap leading-relaxed">{msg.text}</p>
               {msg.citations && msg.citations.length > 0 && (
-                <div className="mt-2 flex flex-wrap gap-1.5">
+                <div className="mt-3 space-y-2 border-t border-border/60 pt-2">
                   {msg.citations.map((c, ci) => (
-                    <Badge key={ci} variant="secondary" className="text-2xs" title={c.snippet}>
-                      {SOURCE_LABELS[c.sourceType] || c.sourceType}
-                    </Badge>
+                    <details key={ci} className="text-xs text-muted-foreground">
+                      <summary className="cursor-pointer font-medium text-foreground">
+                        {SOURCE_LABELS[c.sourceType] || c.sourceType}
+                        {c.title ? ` · ${c.title}` : ''}
+                        {c.occurredAt && !Number.isNaN(Date.parse(c.occurredAt))
+                          ? ` · ${new Date(c.occurredAt).toLocaleDateString()}` : ''}
+                      </summary>
+                      <p className="mt-1 whitespace-pre-wrap leading-relaxed">{c.snippet}</p>
+                    </details>
                   ))}
                 </div>
               )}
