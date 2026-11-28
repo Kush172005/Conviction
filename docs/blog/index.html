@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Conviction brings context, research, and conversations together to help investors make more informed decisions.">
-  <title>Conviction — Better decisions start with better context</title>
+  <meta name="description" content="A closer look at the work behind more dependable company chat in Conviction.">
+  <title>Making company chat more dependable — Conviction</title>
   <style>
     :root{color-scheme:light;--ink:#172c39;--muted:#596e79;--accent:#a85d46;--paper:#f5f7f6;--line:#dbe3e4}
     *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Georgia,'Times New Roman',serif;line-height:1.8}a{color:inherit}header{border-bottom:1px solid var(--line);background:#fff}nav{max-width:1040px;margin:auto;padding:22px 28px;display:flex;justify-content:space-between;align-items:center;font:600 13px/1.4 system-ui,sans-serif;letter-spacing:.05em}nav strong{font-size:19px;letter-spacing:-.04em}nav span{color:var(--muted);text-transform:uppercase;font-size:11px;letter-spacing:.15em}.hero{background:#1c3543;color:#f7faf9;padding:88px 28px 80px}.wrap{max-width:760px;margin:auto}.eyebrow{font:700 11px/1.4 system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#e4ad97}h1{font-size:clamp(40px,7vw,70px);line-height:1.07;letter-spacing:-.045em;margin:24px 0}.dek{font-size:clamp(18px,2.5vw,23px);line-height:1.6;color:#d3dfe0;max-width:650px}.meta{font:500 12px/1.5 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#adbec4;margin-top:32px}main{padding:60px 28px 80px}article{font-size:19px}article p{margin:0 0 24px}h2{font-size:30px;line-height:1.2;letter-spacing:-.025em;margin:52px 0 18px}blockquote{margin:44px 0;padding:8px 0 8px 24px;border-left:3px solid var(--accent);font-size:25px;line-height:1.5;color:#36515e}footer{border-top:1px solid var(--line);padding:26px 28px;color:var(--muted);font:13px/1.6 system-ui,sans-serif}footer div{max-width:760px;margin:auto}@media(max-width:600px){.hero{padding:64px 24px}main{padding:44px 24px 60px}article{font-size:18px}h2{font-size:26px}}
@@ -12,19 +12,23 @@
 </head>
 <body>
 <header><nav><strong>Conviction<span style="color:#ad6b54">.</span></strong><span>Ideas &amp; insights</span></nav></header>
-<section class="hero"><div class="wrap"><div class="eyebrow">The Conviction Journal</div><h1>Better decisions start with better context.</h1><p class="dek">In venture investing, the strongest insights often come from connecting the dots. Conviction is built to help keep those dots together.</p><div class="meta">Conviction &nbsp; / &nbsp; An introduction</div></div></section>
+<section class="hero"><div class="wrap"><div class="eyebrow">Building Conviction</div><h1>Making company chat more dependable</h1><p class="dek">A closer look at the small changes behind a more reliable way to search call notes and investment decisions.</p><div class="meta">Project notes &nbsp; / &nbsp; Updated 29 November 2026</div></div></section>
 <main><article class="wrap">
-<p>Every investment starts with a question: what are we seeing here that others might miss? Answering it takes more than a promising pitch deck. It takes conversations, research, thoughtful debate, and the ability to remember how an idea developed over time.</p>
-<p>But that context rarely lives in one place. Notes sit in documents, company updates disappear into inboxes, and insights from a great founder call can be difficult to find when a team needs them most. As the number of opportunities grows, so does the cost of losing the thread.</p>
-<h2>From scattered information to shared understanding</h2>
-<p>Conviction is a deal-intelligence workspace designed around the way investors actually work. It brings the pieces of the investment process together: a view of the pipeline, the context behind conversations, and research that helps teams explore opportunities more deeply.</p>
-<p>The goal is not to replace investor judgment. It is to give that judgment a stronger foundation: a clearer picture of what is known, what remains uncertain, and what deserves a closer look.</p>
-<blockquote>Good decisions are built over time, one conversation and one insight at a time.</blockquote>
-<h2>Making institutional memory useful</h2>
-<p>A firm’s most valuable knowledge is often created between meetings. Why did a company stand out? What concern came up in an earlier conversation? How has the market changed since the last review? Keeping that context accessible can help teams learn from their own work and carry useful insights forward.</p>
-<p>With a more connected view of companies and conversations, teams can spend less time reconstructing the past and more time asking better questions about the future.</p>
-<h2>Building with conviction</h2>
-<p>Investing will always involve uncertainty. The opportunity is to meet that uncertainty with curiosity, discipline, and context. Conviction is being built to support that process—helping investors stay organized, collaborate thoughtfully, and make decisions with greater clarity.</p>
+<p>A founder call can contain the detail that changes an investment discussion: a pricing concern, a customer story, or a question the team meant to revisit. Conviction already has a company chat for finding those details in previous calls and decisions. The next step was to make that search more dependable and make it easier to see where an answer came from.</p>
+<h2>Starting with what was already there</h2>
+<p>When a call is processed, Conviction takes the transcript or notes, the resulting decision, and the associated memory entry and splits their text into smaller excerpts. It creates embeddings for those excerpts and stores them in MongoDB. A question in company chat is embedded too, and vector search finds relevant excerpts for that user and company. The model uses those excerpts to answer and returns citations alongside its response.</p>
+<p>That gave us a useful starting point. It also raised some practical questions: what happens when indexing fails halfway through? Can a temporary search problem look like missing information? And can someone check the excerpt behind an answer without digging through a tooltip?</p>
+<h2>Keeping the index intact</h2>
+<p>The original indexing code removed the old excerpts before requesting new embeddings. If the embedding request failed, the previous searchable material could disappear. The updated flow checks the returned embeddings and inserts a new batch before removing the older chunks. If embedding or insertion fails, the old batch is left in place. Replacement is also scoped to the user and company that own the source.</p>
+<p>Embedding responses are checked for the expected size and finite numeric values before they are used. We also removed a debug print that wrote retrieved excerpts to the logs. Call notes can contain sensitive conversations, so there is no reason to print them during an ordinary chat request.</p>
+<h2>Making answers easier to inspect</h2>
+<p>Previously, citations appeared as small labels, with the excerpt hidden in a hover tooltip. They now expand to show the excerpt directly. When available, the source title and date appear alongside it. Existing indexed material may need to be reindexed before newly stored titles appear.</p>
+<p>There is also a clearer distinction between two different situations: a search that returned no excerpts and a search that could not run. The former suggests processing a call; the latter asks the user to try again later. When no excerpts are found, the chat does not ask the model to make an answer from an empty context.</p>
+<h2>Testing the edges</h2>
+<p>We added focused tests around chunking, the user and company filters in vector search, embedding validation, indexing failures, and chat responses. One chunking test exposed repeated overlap when a long paragraph was split; that overlap is now added once. The tests use controlled data and mocked services, so they check the code paths without claiming to measure live retrieval quality.</p>
+<h2>What comes next</h2>
+<p>These changes make the current pipeline more robust, but they are not the end of the work. A useful next step is to run a set of real, appropriately anonymised questions against an Atlas index and check whether the retrieved passages actually answer them. We also need to watch for concurrent reindexing of the same source and assess whether indexing should move to a durable job queue as usage grows.</p>
+<p>For now, the important improvement is straightforward: keep existing evidence when an update fails, explain search failures honestly, and let people read the source behind an answer.</p>
 </article></main><footer><div>© Conviction · Ideas for more informed investing</div></footer>
 </body>
 </html>
