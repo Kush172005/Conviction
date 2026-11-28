@@ -10,6 +10,7 @@ Never raises: indexing failure must not break the request/task it's attached to.
 import logging
 from datetime import datetime
 from typing import Literal, Optional
+from uuid import uuid4
 
 from app.config import settings
 from app.repositories.rag_chunk_repository import RagChunkRepository
@@ -32,11 +33,10 @@ async def index_source(
     occurred_at: Optional[datetime],
     title: Optional[str] = None,
 ) -> None:
-    """Idempotent: replaces any existing chunks for (source_type, source_id)."""
+    """Replace old chunks only after the new batch has been inserted."""
     repo = RagChunkRepository(db)
+    batch = uuid4().hex
     try:
-        await repo.delete_by_source(source_type, source_id)
-
         pieces = chunk_text(text)
         if not pieces:
             return
@@ -46,6 +46,10 @@ async def index_source(
             api_key=settings.gemini_api_key,
         )
 
+        if len(embeddings) != len(pieces) or any(not embedding for embedding in embeddings):
+            logger.warning("RAG indexing skipped: incomplete embeddings for %s %s", source_type, source_id)
+            return
+
         now = datetime.utcnow()
         docs = [
             {
@@ -54,6 +58,7 @@ async def index_source(
                 "source_type": source_type,
                 "source_id": source_id,
                 "chunk_index": i,
+                "index_batch": batch,
                 "text": piece,
                 "embedding": embedding,
                 "occurred_at": occurred_at or now,
@@ -63,7 +68,15 @@ async def index_source(
             for i, (piece, embedding) in enumerate(zip(pieces, embeddings))
             if embedding
         ]
-        await repo.insert_chunks(docs)
+        try:
+            await repo.insert_chunks(docs)
+        except Exception:
+            await repo.delete_batch(batch)
+            raise
+        await repo.delete_by_source(
+            user_id=user_id, company_id=company_id, source_type=source_type,
+            source_id=source_id, except_batch=batch,
+        )
     except Exception:
         logger.exception(
             "RAG indexing failed for source_type=%s source_id=%s", source_type, source_id
