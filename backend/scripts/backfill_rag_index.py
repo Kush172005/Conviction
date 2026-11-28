@@ -1,6 +1,6 @@
 """
 One-off script: index every already-processed call for RAG retrieval.
-Safe to re-run — index_source deletes-then-reinserts per (source_type, source_id).
+Safe to re-run — each source is replaced after its new chunks are inserted.
 
 Usage: python -m scripts.backfill_rag_index
 """

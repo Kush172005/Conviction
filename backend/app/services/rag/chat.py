@@ -85,7 +85,8 @@ async def answer_question(
     used_indices: List[int]
     if result and result.get("answer"):
         answer = str(result["answer"])
-        used_indices = [i for i in result.get("used_chunk_indices", []) if isinstance(i, int)]
+        indices = result.get("used_chunk_indices")
+        used_indices = [i for i in indices if type(i) is int] if isinstance(indices, list) else []
     else:
         answer = _heuristic_answer(chunks, question)
         used_indices = [0] if chunks else []
