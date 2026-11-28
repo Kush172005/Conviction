@@ -8,6 +8,7 @@ gemini-embedding-2 has no task_type field — task intent is baked into the text
 itself via a prefix, applied consistently at index time and query time.
 """
 import logging
+import math
 from typing import Any, Dict, List, Optional
 
 import httpx
@@ -17,6 +18,14 @@ EMBEDDING_MODEL = "gemini-embedding-2"
 OUTPUT_DIMENSIONS = 768
 
 logger = logging.getLogger("rag.embeddings")
+
+
+def valid_embedding(values: object) -> bool:
+    return (
+        isinstance(values, list)
+        and len(values) == OUTPUT_DIMENSIONS
+        and all(isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) for v in values)
+    )
 
 
 def document_text(text: str, title: Optional[str] = None) -> str:
@@ -69,7 +78,7 @@ async def embed_texts(texts: List[str], api_key: str) -> List[Optional[List[floa
         results: List[Optional[List[float]]] = []
         for i in range(len(texts)):
             values = embeddings[i].get("values") if i < len(embeddings) else None
-            results.append(values if isinstance(values, list) else None)
+            results.append(values if valid_embedding(values) else None)
         return results
     except Exception:
         logger.exception("Gemini batchEmbedContents call failed")
@@ -99,7 +108,7 @@ async def embed_query(text: str, api_key: str) -> Optional[List[float]]:
 
         body = resp.json()
         values = (body.get("embedding") or {}).get("values")
-        return values if isinstance(values, list) else None
+        return values if valid_embedding(values) else None
     except Exception:
         logger.exception("Gemini embedContent call failed")
         return None
