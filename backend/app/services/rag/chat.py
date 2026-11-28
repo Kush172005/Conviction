@@ -94,6 +94,8 @@ async def answer_question(
         {
             "source_type": chunks[i].get("source_type"),
             "source_id": chunks[i].get("source_id"),
+            "title": chunks[i].get("title"),
+            "occurred_at": chunks[i].get("occurred_at"),
             "snippet": (chunks[i].get("text") or "")[:280],
         }
         for i in used_indices

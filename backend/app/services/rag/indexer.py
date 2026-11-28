@@ -57,6 +57,7 @@ async def index_source(
                 "company_id": company_id,
                 "source_type": source_type,
                 "source_id": source_id,
+                "title": title,
                 "chunk_index": i,
                 "index_batch": batch,
                 "text": piece,
@@ -125,6 +126,7 @@ async def index_call(db, *, call: dict, decision: Optional[dict]) -> None:
                     source_id=decision.get("id"),
                     text=decision_text,
                     occurred_at=occurred_at,
+                    title=call.get("title"),
                 )
 
         memory_doc = await db["memory_entries"].find_one({"call_id": call_id})
