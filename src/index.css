@@ -14,14 +14,14 @@
     --popover: 0 0% 100%;
     --popover-foreground: 215 28% 12%;
 
-    --primary: 16 52% 44%;
+    --primary: 16 52% 40%;
     --primary-foreground: 40 30% 98%;
 
     --secondary: 210 14% 92%;
     --secondary-foreground: 215 18% 28%;
 
     --muted: 210 14% 93%;
-    --muted-foreground: 215 10% 42%;
+    --muted-foreground: 215 12% 34%;
 
     --accent: 16 42% 40%;
     --accent-foreground: 40 30% 98%;
@@ -31,7 +31,7 @@
 
     --border: 214 14% 86%;
     --input: 214 14% 90%;
-    --ring: 16 52% 44%;
+    --ring: 16 52% 40%;
 
     --surface-0: 210 18% 96%;
     --surface-1: 210 20% 98%;
@@ -43,7 +43,7 @@
 
     --success: 158 42% 32%;
     --success-foreground: 158 40% 98%;
-    --warning: 36 78% 38%;
+    --warning: 36 78% 31%;
     --warning-foreground: 36 90% 98%;
     --info: 205 55% 38%;
     --info-foreground: 205 40% 98%;
@@ -74,16 +74,16 @@
     --secondary-foreground: 210 14% 72%;
 
     --muted: 215 14% 13%;
-    --muted-foreground: 215 10% 58%;
+    --muted-foreground: 215 13% 70%;
 
-    --accent: 18 40% 48%;
+    --accent: 18 40% 38%;
     --accent-foreground: 40 30% 96%;
 
     --destructive: 0 55% 52%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 215 12% 18%;
-    --input: 215 12% 16%;
+    --border: 215 12% 25%;
+    --input: 215 12% 25%;
     --ring: 18 48% 58%;
 
     --surface-0: 215 22% 7%;
@@ -94,8 +94,8 @@
     --hover: 215 14% 15%;
     --active: 20 22% 16%;
 
-    --success: 158 38% 42%;
-    --success-foreground: 158 40% 96%;
+    --success: 158 38% 50%;
+    --success-foreground: 158 40% 10%;
     --warning: 36 70% 52%;
     --warning-foreground: 36 90% 10%;
     --info: 205 45% 52%;
@@ -152,6 +152,93 @@
 }
 
 @layer utilities {
+  /* Keep small supporting copy readable instead of fading it into the surface. */
+  :root :is(p, span, a, label).text-muted-foreground\/60,
+  :root :is(p, span, a, label).text-muted-foreground\/70,
+  :root :is(p, span, a, label).text-muted-foreground\/75 {
+    color: hsl(var(--muted-foreground));
+  }
+
+  .text-2xs {
+    font-size: 0.75rem;
+    line-height: 1rem;
+  }
+
+  .text-xs {
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
+  }
+
+  .text-sm {
+    font-size: 0.9375rem;
+    line-height: 1.375rem;
+  }
+
+  /* Keep walkthroughs and company forms comfortable to read on large screens. */
+  [role="dialog"][aria-label="Product tour"] > .fixed.border {
+    max-height: calc(100dvh - 2rem);
+  }
+
+  [role="dialog"][aria-label="Product tour"] > .fixed.border h3 {
+    font-size: 1.125rem;
+    line-height: 1.5rem;
+  }
+
+  [role="dialog"][aria-label="Product tour"] > .fixed.border p.text-sm {
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  .fixed.inset-0.z-50 > .max-w-sm.rounded-xl {
+    max-width: 32rem;
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+  }
+
+  .fixed.inset-0.z-50 > .max-w-sm.rounded-xl h2 {
+    font-size: 1.25rem;
+    line-height: 1.75rem;
+  }
+
+  @media (min-width: 768px) {
+    [role="dialog"][aria-label="Product tour"] > .fixed.border {
+      width: min(28rem, calc(100vw - 3rem));
+      max-width: calc(100vw - 3rem);
+      max-height: calc(100dvh - 3rem);
+      padding: 1.5rem;
+      translate: 0 -50%;
+    }
+
+    [role="dialog"][aria-label="Product tour"] > .fixed.border.max-w-md {
+      width: min(34rem, calc(100vw - 3rem));
+      max-width: 34rem;
+      translate: -50% -50%;
+    }
+  }
+
+  /* Status colors need darker ink on light surfaces and lighter ink on dark ones. */
+  :root:not(.dark) .text-blue-400 { color: #1d4ed8; }
+  :root:not(.dark) .text-emerald-400 { color: #047857; }
+  :root:not(.dark) .text-amber-400,
+  :root:not(.dark) .text-amber-400\/90,
+  :root:not(.dark) .text-amber-200\/90 { color: #92400e; }
+  :root:not(.dark) .text-red-400,
+  :root:not(.dark) .text-red-400\/80 { color: #b91c1c; }
+
+  .dark .text-blue-400 { color: #93c5fd; }
+  .dark .text-emerald-400 { color: #6ee7b7; }
+  .dark .text-amber-400 { color: #fcd34d; }
+  .dark .text-red-400 { color: #fca5a5; }
+
+  /* Research's neutral status chips should follow the active surface palette. */
+  :root:not(.dark) .bg-zinc-800 { background-color: hsl(var(--surface-3)); }
+  :root:not(.dark) .border-zinc-700 { border-color: hsl(var(--border)); }
+  :root:not(.dark) .text-zinc-400,
+  :root:not(.dark) .text-zinc-500,
+  :root:not(.dark) .text-zinc-600 { color: hsl(var(--muted-foreground)); }
+  .dark .text-zinc-500,
+  .dark .text-zinc-600 { color: hsl(var(--muted-foreground)); }
+
   .text-balance {
     text-wrap: balance;
   }

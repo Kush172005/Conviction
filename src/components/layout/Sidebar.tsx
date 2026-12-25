@@ -1,4 +1,4 @@
-import { NavLink, useNavigate } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   LayoutDashboard,
@@ -74,10 +74,17 @@ export default function Sidebar({ onMobileClose }: SidebarProps) {
                 transition={{ duration: 0.15 }}
                 className="flex items-center gap-2.5 min-w-0 flex-1"
               >
-                <LogoMark variant="tile" className="h-7 w-7 flex-shrink-0" />
-                <span className="font-semibold text-foreground tracking-tight truncate">
-                  Conviction
-                </span>
+                <Link
+                  to="/dashboard"
+                  onClick={() => onMobileClose?.()}
+                  aria-label="Conviction dashboard"
+                  className="flex h-10 min-w-0 flex-1 items-center gap-2.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <LogoMark variant="tile" className="h-7 w-7 flex-shrink-0" />
+                  <span className="font-semibold text-foreground tracking-tight truncate">
+                    Conviction
+                  </span>
+                </Link>
               </motion.div>
             ) : (
               <motion.div
@@ -88,7 +95,14 @@ export default function Sidebar({ onMobileClose }: SidebarProps) {
                 transition={{ duration: 0.15 }}
                 className="mx-auto"
               >
-                <LogoMark variant="tile" className="h-7 w-7" />
+                <Link
+                  to="/dashboard"
+                  onClick={() => onMobileClose?.()}
+                  aria-label="Conviction dashboard"
+                  className="flex h-10 w-10 items-center justify-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <LogoMark variant="tile" className="h-7 w-7" />
+                </Link>
               </motion.div>
             )}
           </AnimatePresence>

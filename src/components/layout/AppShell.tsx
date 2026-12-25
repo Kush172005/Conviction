@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
-import { useLocation } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import LogoMark from '@/components/LogoMark'
 import Sidebar from './Sidebar'
 import BottomNav from './BottomNav'
@@ -51,10 +51,14 @@ export default function AppShell({ children }: AppShellProps) {
 
       {/* Mobile top bar — logo only, bottom nav handles navigation */}
       <div className="flex h-12 items-center justify-between px-4 border-b border-border bg-surface-1 md:hidden flex-shrink-0">
-        <div className="flex items-center gap-2.5 min-w-0">
+        <Link
+          to="/dashboard"
+          aria-label="Conviction dashboard"
+          className="flex h-10 min-w-0 items-center gap-2.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
           <LogoMark variant="tile" className="h-6 w-6 flex-shrink-0" />
           <span className="font-semibold text-sm text-foreground tracking-tight">Conviction</span>
-        </div>
+        </Link>
         <div className="flex items-center gap-1">
           <ThemeToggle compact />
           <SignOutButton compact />
